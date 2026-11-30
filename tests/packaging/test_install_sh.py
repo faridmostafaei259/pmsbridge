@@ -556,6 +556,31 @@ def test_dns_ipv6_record_for_another_server_is_a_mismatch(sandbox: Sandbox) -> N
     assert status == "mismatch"
 
 
+def test_dns_ipv4_mapped_ipv6_answer_is_not_an_aaaa_record(sandbox: Sandbox) -> None:
+    # Without an AAAA record the resolver can answer the IPv6 lookup with ::ffff:<IPv4>.
+    status = dns(
+        sandbox,
+        {
+            "FAKE_A": "203.0.113.10",
+            "FAKE_AAAA": "::ffff:203.0.113.10",
+            "FAKE_LOCAL_ADDRS": "203.0.113.10",
+        },
+    )
+    assert status == "match"
+
+
+def test_dns_ipv4_mapped_answer_behind_nat_stays_nat(sandbox: Sandbox) -> None:
+    status = dns(
+        sandbox,
+        {
+            "FAKE_A": "198.51.100.7",
+            "FAKE_AAAA": "::FFFF:198.51.100.7",
+            "FAKE_LOCAL_ADDRS": "10.0.0.4",
+        },
+    )
+    assert status == "nat"
+
+
 def test_dns_ipv6_record_for_this_server_matches(sandbox: Sandbox) -> None:
     status = dns(
         sandbox,

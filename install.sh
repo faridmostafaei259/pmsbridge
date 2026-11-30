@@ -892,7 +892,9 @@ list_contains() {
 dns_evaluate() {
   local locals address v4="none" v6="none"
   DNS_RESOLVED_V4="$(resolve_domain ahostsv4 "$DOMAIN")"
-  DNS_RESOLVED_V6="$(resolve_domain ahostsv6 "$DOMAIN")"
+  # When a name has no AAAA record, the system resolver may return its IPv4 address in IPv6 form
+  # (::ffff:a.b.c.d). That is not an IPv6 record, so it is dropped.
+  DNS_RESOLVED_V6="$(resolve_domain ahostsv6 "$DOMAIN" | grep -viE '^::ffff:' || true)"
   locals="$(local_addresses)"
   compute_server_addresses
   if [ -z "$DNS_RESOLVED_V4" ] && [ -z "$DNS_RESOLVED_V6" ]; then
